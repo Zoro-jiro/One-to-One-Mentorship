@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <title>Login</title>
+
+    <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+        :root {
+
+            --primary-color: #4b4bcf;
+
+            --secondary-color: #6b6bff;
+
+            --background-dark: #1e1e2f;
+
+            --background-light: #f4f4f8;
+
+            --text-dark: #ffffff;
+
+            --text-light: #333333;
+
+            --input-bg-dark: rgba(255, 255, 255, 0.05);
+
+            --input-bg-light: #fff;
+
+            --input-border-dark: rgba(255, 255, 255, 0.2);
+
+            --input-border-light: #ccc;
+
+        }
+
+        body {
+
+            font-family: 'Inter', sans-serif;
+
+            margin: 0;
+
+            min-height: 100vh;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            background: var(--background-dark);
+
+            transition: background 0.3s ease, color 0.3s ease;
+
+            color: var(--text-dark);
+
+        }
+
+        body.light-mode {
+
+            background: var(--background-light);
+
+            color: var(--text-light);
+
+        }
+
+        .theme-toggle {
+
+            position: absolute;
+
+            top: 20px;
+
+            right: 20px;
+
+            cursor: pointer;
+
+            background: var(--input-bg-dark);
+
+            border: none;
+
+            padding: 8px 12px;
+
+            border-radius: 8px;
+
+            font-weight: 500;
+
+            transition: background 0.3s ease;
+
+        }
+
+        body.light-mode .theme-toggle {
+
+            background: var(--input-bg-light);
+
+        }
+
+        .login-wrapper {
+
+            width: 100%;
+
+            max-width: 400px;
+
+            padding: 40px;
+
+            border-radius: 16px;
+
+            background: rgba(255, 255, 255, 0.05);
+
+            backdrop-filter: blur(10px);
+
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+
+        }
+
+        body.light-mode .login-wrapper {
+
+            background: #fff;
+
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+
+        }
+
+        .login-wrapper h1 {
+
+            text-align: center;
+
+            margin-bottom: 30px;
+
+            font-size: 28px;
+
+            font-weight: 600;
+
+        }
+
+        .input-group {
+
+            position: relative;
+
+            margin-bottom: 20px;
+
+        }
+
+        .input-group input {
+
+            width: 100%;
+
+            padding: 14px 16px;
+
+            border-radius: 8px;
+
+            border: 1px solid var(--input-border-dark);
+
+            background: var(--input-bg-dark);
+
+            color: inherit;
+
+            font-size: 16px;
+
+            outline: none;
+
+            transition: background 0.3s ease, border 0.3s ease;
+
+        }
+
+        body.light-mode .input-group input {
+
+            background: var(--input-bg-light);
+
+            border: 1px solid var(--input-border-light);
+
+        }
+
+        .input-group label {
+
+            position: absolute;
+
+            left: 16px;
+
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            background: transparent;
+
+            color: #aaa;
+
+            font-size: 14px;
+
+            pointer-events: none;
+
+            transition: top 0.2s ease, font-size 0.2s ease, color 0.2s ease;
+
+        }
+
+        .input-group input:focus + label,
+
+        .input-group input:not(:placeholder-shown) + label {
+
+            top: -8px;
+
+            font-size: 12px;
+
+            color: var(--primary-color);
+
+        }
+
+        .btn {
+
+            width: 100%;
+
+            padding: 14px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            background: linear-gradient(45deg, var(--secondary-color), var(--primary-color));
+
+            color: white;
+
+            font-weight: 600;
+
+            font-size: 16px;
+
+            cursor: pointer;
+
+            transition: transform 0.2s ease, background 0.3s ease;
+
+        }
+
+        .btn:hover {
+
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+
+            transform: scale(1.05);
+
+        }
+
+        .error-message {
+
+            color: #ff6b6b;
+
+            font-size: 13px;
+
+            margin-bottom: 15px;
+
+            display: none;
+
+        }
+
+        .footer {
+
+            text-align: center;
+
+            font-size: 14px;
+
+            margin-top: 20px;
+
+        }
+
+        .footer a {
+
+            color: inherit;
+
+            text-decoration: none;
+
+            transition: color 0.2s ease;
+
+        }
+
+        .footer a:hover {
+
+            color: var(--primary-color);
+
+        }
+
+        /* Smooth transition for theme change */
+
+        * {
+
+            transition: all 0.3s ease;
+
+        }
+
+    </style>
+
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+        <!-- Firebase App (the core Firebase SDK) -->
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+        firebase.auth().onAuthStateChanged(function(user) {
+            if (user) {
+                // User is signed in
+                var email = user.email;
+                // ...
+            } else {
+                // User is not signed in
+                // ...
+            }
+        });
+        firebase.auth().signInWithEmailAndPassword(email, password);
+    </script>
+
+</head>
+
+<body>
+
+    <button class="theme-toggle" id="theme-toggle">Light Mode</button>
+
+    <div class="login-wrapper">
+
+        <h1>Welcome Back</h1>
+
+        <form id="login-form" action="/login" method="POST" novalidate>
+
+            <div class="input-group">
+
+                <input type="email" id="email" name="email" placeholder=" " required />
+
+                <label for="email">Email Address</label>
+
+            </div>
+
+            <div class="input-group">
+
+                <input type="password" id="password" name="password" placeholder=" " required />
+
+                <label for="password">Password</label>
+
+            </div>
+
+            <div class="input-group remember-me">
+
+                <input type="checkbox" id="remember" name="remember" />
+
+                <label for="remember">Remember Me</label>
+
+                <style>
+                    .remember-me{
+                        display:flex;
+                        align-items:center;
+                        gap:10px;
+                    }
+
+                    .remember-me input{
+                        width:18px;
+                        height:18px;
+                    }
+                </style>
+
+            </div>
+
+            <!-- Google reCAPTCHA placeholder -->
+
+            <div class="input-group">
+
+                <div class="g-recaptcha" data-sitekey="YOUR_RECAPTCHA_SITE_KEY"></div>
+
+            </div>
+
+            <button type="submit" class="btn">Log In</button>
+
+            <div class="error-message" id="error-message">Invalid credentials.</div>
+
+           
+        </form>
+
+        <div class="footer">
+
+            <p><a href="#">Forgot your password?</a></p>
+
+            <p>Don't have an account? <a href="#">Sign Up</a></p>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const toggle = document.getElementById('theme-toggle');
+
+        const body = document.body;
+
+        toggle.addEventListener('click', () => {
+
+            body.classList.toggle('light-mode');
+
+            if (body.classList.contains('light-mode')) {
+
+                toggle.textContent = "Dark Mode";
+
+            } else {
+
+                toggle.textContent = "Light Mode";
+
+            }
+
+        });
+
+        const form = document.getElementById('login-form');
+
+        const errorMessage = document.getElementById('error-message');
+
+        form.addEventListener('submit', (e) => {
+
+            e.preventDefault();
+
+            // Dummy validation for example
+
+            const email = form.email.value;
+
+            const password = form.password.value;
+
+            if(email !== "user@example.com" || password !== "password123") {
+
+                errorMessage.style.display = "block";
+
+            } else {
+
+                errorMessage.style.display = "none";
+
+                alert("Login successful!");
+
+                // form.submit(); // Uncomment when integrating with backend
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>
